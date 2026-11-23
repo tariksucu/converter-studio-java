@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  pull_request:
+    paths-ignore:
+      - '**.md'
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - '**.md'
+
+# Cancel in-progress runs for the same branch/PR.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Build, Javadoc and package
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      # Compiles for Java 11 with every lint warning as an error, runs the tests, and builds the
+      # jar, the sources jar and the Javadoc jar (any Javadoc warning fails the build).
+      - name: Verify
+        run: ./mvnw -B -ntp verify
+
+      # The release profile without a key or the Portal: the bundle is built, not signed or sent.
+      - name: Release bundle (unsigned, not uploaded)
+        run: ./mvnw -B -ntp -Prelease -DskipTests -Dgpg.skip=true -Dcentral.skipUpload=true deploy
+
+  test:
+    name: Tests (Java ${{ matrix.java }}, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        java: ['11', '17', '21', '25']
+        include:
+          - os: windows-latest
+            java: '21'
+          - os: macos-latest
+            java: '21'
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+          cache: maven
+
+      # Unit tests against a stand-in API on a loopback port: no network, no API key.
+      - name: Run tests
+        shell: bash
+        run: ./mvnw -B -ntp test
