@@ -1,0 +1,4 @@
+# JitPack (https://jitpack.io) builds with Java 8 unless told otherwise; the library needs Java 11
+# or later (maven.compiler.release and the enforcer rule in pom.xml).
+jdk:
+  - openjdk17

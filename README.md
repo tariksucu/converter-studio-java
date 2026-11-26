@@ -28,7 +28,16 @@ client.download(conversion, Path.of("photos")); // photos/IMG_1234.jpg
 
 ## Installation
 
-The library is published on Maven Central as `studio.converter:converter-studio`.
+The library is not on Maven Central yet. Build it from source and install it in your local Maven
+repository (`~/.m2`); you need Java 11 or later, and the Maven Wrapper brings Maven itself:
+
+```console
+$ git clone https://github.com/tariksucu/converter-studio-java.git
+$ cd converter-studio-java
+$ ./mvnw install
+```
+
+`./mvnw install -DskipTests` skips the tests. Then add the dependency to your project.
 
 Maven:
 
@@ -43,6 +52,11 @@ Maven:
 Gradle (Kotlin DSL):
 
 ```kotlin
+repositories {
+    mavenLocal()
+    mavenCentral()
+}
+
 dependencies {
     implementation("studio.converter:converter-studio:1.0.0")
 }
@@ -51,8 +65,48 @@ dependencies {
 Gradle (Groovy DSL):
 
 ```groovy
+repositories {
+    mavenLocal()
+    mavenCentral()
+}
+
 dependencies {
     implementation 'studio.converter:converter-studio:1.0.0'
+}
+```
+
+The library has no dependencies, so you can also put the built
+`target/converter-studio-1.0.0.jar` on your classpath yourself.
+
+### JitPack (once the `v1.0.0` tag exists)
+
+[JitPack](https://jitpack.io) builds a library from a Git tag of its GitHub repository. The
+repository has no release tag yet, so this does not work today. Once `v1.0.0` is tagged, add
+JitPack's repository and the dependency:
+
+```xml
+<repositories>
+  <repository>
+    <id>jitpack.io</id>
+    <url>https://jitpack.io</url>
+  </repository>
+</repositories>
+
+<dependency>
+  <groupId>com.github.tariksucu</groupId>
+  <artifactId>converter-studio-java</artifactId>
+  <version>v1.0.0</version>
+</dependency>
+```
+
+```kotlin
+repositories {
+    mavenCentral()
+    maven("https://jitpack.io")
+}
+
+dependencies {
+    implementation("com.github.tariksucu:converter-studio-java:v1.0.0")
 }
 ```
 
@@ -295,7 +349,7 @@ against a stand-in API on a loopback port: no network and no API key.
 - Converter Studio: <https://converter.studio>
 - API documentation: <https://converter.studio/developers>
 - Pricing: <https://converter.studio/pricing>
-- Javadoc: <https://javadoc.io/doc/studio.converter/converter-studio>
+- Javadoc: `target/converter-studio-1.0.0-javadoc.jar`, made by `./mvnw install`
 - Source code and issues: <https://github.com/tariksucu/converter-studio-java>
 - Changelog: <https://github.com/tariksucu/converter-studio-java/blob/main/CHANGELOG.md>
 - Support: <support@converter.studio>
